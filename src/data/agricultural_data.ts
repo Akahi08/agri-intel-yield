@@ -15,6 +15,7 @@ export const CROP_COEFFICIENTS: Record<CropType, {
   tempOptimal: number;
   tempSensitivity: number;
   soilMoistureOptimal: number;
+  growthDurationMonths: number;
 }> = {
   Maize: {
     baseYield: 1.5,
@@ -22,6 +23,7 @@ export const CROP_COEFFICIENTS: Record<CropType, {
     tempOptimal: 26,
     tempSensitivity: 0.1,
     soilMoistureOptimal: 60,
+    growthDurationMonths: 4,
   },
   Cassava: {
     baseYield: 10.2,
@@ -29,6 +31,7 @@ export const CROP_COEFFICIENTS: Record<CropType, {
     tempOptimal: 27,
     tempSensitivity: 0.05,
     soilMoistureOptimal: 50,
+    growthDurationMonths: 10,
   },
   Yam: {
     baseYield: 12.5,
@@ -36,6 +39,7 @@ export const CROP_COEFFICIENTS: Record<CropType, {
     tempOptimal: 28,
     tempSensitivity: 0.08,
     soilMoistureOptimal: 70,
+    growthDurationMonths: 8,
   },
   Cocoa: {
     baseYield: 0.8,
@@ -43,6 +47,7 @@ export const CROP_COEFFICIENTS: Record<CropType, {
     tempOptimal: 25,
     tempSensitivity: 0.15,
     soilMoistureOptimal: 65,
+    growthDurationMonths: 60, // Perennial, but using 5 years as a cycle reference or just for harvest calc
   },
 };
 

@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { CropType, SoilType } from '@/data/agricultural_data';
+import { CropType, SoilType, CROP_COEFFICIENTS } from '@/data/agricultural_data';
 import { predictYield, PredictorInput } from '@/lib/predictor';
 import { Sprout, CloudRain, Thermometer, Droplets, TrendingUp, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -22,14 +21,31 @@ const YieldPredictor: React.FC = () => {
   const [prediction, setPrediction] = useState<number | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
 
-  const handlePredict = () => {
+  // Real-time prediction
+  useEffect(() => {
     setIsCalculating(true);
-    setTimeout(() => {
-      const result = predictYield(inputs);
-      setPrediction(result);
+    const timer = setTimeout(() => {
+      setPrediction(predictYield(inputs));
       setIsCalculating(false);
-    }, 800);
-  };
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [inputs]);
+
+  const harvestDate = useMemo(() => {
+    const now = new Date();
+    const cropInfo = CROP_COEFFICIENTS[inputs.crop];
+    
+    // For perennial like cocoa, we show the next major harvest period
+    if (inputs.crop === 'Cocoa') {
+      const currentMonth = now.getMonth();
+      const harvestYear = currentMonth >= 10 ? now.getFullYear() + 1 : now.getFullYear();
+      return `Oct - Dec ${harvestYear}`;
+    }
+
+    const harvestMonth = new Date();
+    harvestMonth.setMonth(now.getMonth() + cropInfo.growthDurationMonths);
+    return harvestMonth.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  }, [inputs.crop]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 py-6">
@@ -40,7 +56,7 @@ const YieldPredictor: React.FC = () => {
             Predictor Inputs
           </CardTitle>
           <CardDescription>
-            Enter your farm conditions to get an AI-powered yield estimate.
+            Enter your farm conditions to get a live yield estimate.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 pt-6">
@@ -139,14 +155,16 @@ const YieldPredictor: React.FC = () => {
             </Select>
           </div>
 
-          <Button 
-            className="w-full bg-green-700 hover:bg-green-800 text-white gap-2 h-11"
-            onClick={handlePredict}
-            disabled={isCalculating}
-          >
-            {isCalculating ? <RefreshCw className="h-4 w-4 animate-spin" /> : <TrendingUp className="h-4 w-4" />}
-            Calculate Yield Prediction
-          </Button>
+          <div className="flex items-center gap-2 py-3 px-4 bg-green-50 rounded-lg border border-green-100">
+            {isCalculating ? (
+              <RefreshCw className="h-4 w-4 text-green-600 animate-spin" />
+            ) : (
+              <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+            )}
+            <span className="text-sm font-medium text-green-800 uppercase tracking-tight">
+              {isCalculating ? 'Updating analysis...' : 'Live Engine Active'}
+            </span>
+          </div>
         </CardContent>
       </Card>
 
@@ -155,9 +173,9 @@ const YieldPredictor: React.FC = () => {
           {prediction !== null ? (
             <motion.div
               key="result"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
               className="h-full"
             >
               <Card className="h-full border-green-200 bg-green-50/30 overflow-hidden relative">
@@ -196,7 +214,7 @@ const YieldPredictor: React.FC = () => {
                       </li>
                       <li className="flex justify-between">
                         <span>Estimated Harvest Date</span>
-                        <span className="font-medium text-green-800">Nov 2024</span>
+                        <span className="font-medium text-green-800">{harvestDate}</span>
                       </li>
                     </ul>
                   </div>
@@ -211,7 +229,7 @@ const YieldPredictor: React.FC = () => {
             <Card className="h-full flex flex-col items-center justify-center border-dashed border-2 border-green-100 bg-gray-50/50 p-12 text-center text-gray-400">
               <Sprout className="h-16 w-16 mb-4 opacity-20" />
               <p className="max-w-[240px]">
-                Adjust the parameters on the left and click "Calculate" to generate your yield prediction.
+                Adjust the parameters on the left to generate your live yield prediction.
               </p>
             </Card>
           )}

@@ -96,7 +96,7 @@ function App() {
             </ul>
           </div>
           <div className="text-sm">
-            <p>© 2024 Agricultural Yield Predictor Project. Built for Nigerian Farmers.</p>
+            <p>© {new Date().getFullYear()} Agricultural Yield Predictor Project. Built for Nigerian Farmers.</p>
           </div>
         </div>
       </footer>
